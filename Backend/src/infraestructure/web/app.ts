@@ -1,0 +1,36 @@
+import express, { Request, Response } from 'express';
+import userRoutes from "../routes/UserRoutes";
+import priorityRoutes from "../routes/PriorityRoutes";
+import projectRoutes from "../routes/ProjectRoutes";
+import stageRoutes from "../routes/StageRoutes";
+import activityRoutes from "../routes/ActivityRoutes";
+import cors from "cors";
+
+class App{
+  private app: express.Application;
+  
+  constructor(){
+    this.app = express();
+    this.middleware();
+    this.routes();
+  }
+
+  private middleware():void{
+    this.app.use(cors());
+    this.app.use(express.json());
+  }
+
+  private routes():void{
+    this.app.use("/api", userRoutes);
+    this.app.use("/api", priorityRoutes);
+    this.app.use("/api", projectRoutes);
+    this.app.use("/api", stageRoutes);
+    this.app.use("/api", activityRoutes);
+  }
+
+  getApp(){
+    return this.app;
+  }
+}
+
+export default new App().getApp();
