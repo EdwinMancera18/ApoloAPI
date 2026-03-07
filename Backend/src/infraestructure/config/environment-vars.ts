@@ -4,7 +4,7 @@ Este módulo se encarga de:
    Validararlas con joi para asegurarse de que tengan los formatos esperados.
    Exportarlas como un objeto tipado para su uso en la aplicación.
 */
-import * as joi from 'joi';
+import joi from 'joi';
 import "dotenv/config";
 
 //ReturnEnvironmentVars: Define el tipo de las variables de entorno que la aplicación utilizará.
