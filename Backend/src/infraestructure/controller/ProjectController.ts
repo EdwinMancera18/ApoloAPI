@@ -3,7 +3,7 @@ import { Project } from "../../domain/Project";
 import { Request, Response } from "express";
 
 export class ProjectController {
-    private app: ProjectApplicationService;
+    private readonly app: ProjectApplicationService;
 
     constructor(app: ProjectApplicationService) {
         this.app = app;
@@ -12,7 +12,7 @@ export class ProjectController {
     async createProject(req: Request, res: Response): Promise<Response> {
         const { manager_id, name } = req.body;
         try {
-            const nameRegex = /^[[A-Za-zÁÉÍÓÚáéíóúÑñ\s.,;:!?()-]{0,}$/;
+            const nameRegex = /^[A-Za-zÁÉÍÓÚáéíóúÑñ\s.,;:!?()-]*$/;
             if (!nameRegex.test(name.trim())) {
                 return res.status(400).json({ message: "El nombre no es válido" });
             }
@@ -36,8 +36,8 @@ export class ProjectController {
 
     async getProjectById(req: Request, res: Response): Promise<Response> {
         try {
-            const id = parseInt(req.params.id);
-            if (isNaN(id)) return res.status(400).json({ error: "El id debe ser un número o id inválido" });
+            const id = Number.parseInt(req.params.id);
+            if (Number.isNaN(id)) return res.status(400).json({ error: "El id debe ser un número o id inválido" });
 
             const project = await this.app.getProjectById(id);
             if (!project) return res.status(404).json({ error: "Proyecto no encontrado" });
@@ -58,7 +58,7 @@ export class ProjectController {
     async getProjectByName(req: Request, res: Response): Promise<Response> {
         try {
             const { name } = req.params;
-            if (!/^[[A-Za-zÁÉÍÓÚáéíóúÑñ\s.,;:!?()-]{0,}$/.test(name.trim())) {
+            if (!/^[A-Za-zÁÉÍÓÚáéíóúÑñ\s.,;:!?()-]*$/.test(name.trim())) {
                 return res.status(400).json({ error: "El nombre no es válido" });
             }
 
@@ -83,16 +83,20 @@ export class ProjectController {
             const projects = await this.app.getAllProjects();
             return res.status(200).json(projects);
         } catch (error) {
-            return res.status(500).json({
-                error: "Error al obtener los proyectos"
-            });
+            if (error instanceof Error) {
+                return res.status(500).json({
+                    error: "Error al obtener los proyectos",
+                    details: error.message
+                });
+            }
+            return res.status(500).json({ error: "Error al obtener los proyectos" });
         }
     }
 
     async getProjectsByManagerId(req: Request, res: Response): Promise<Response> {
         try {
-            const managerId = parseInt(req.params.managerId);
-            if (isNaN(managerId)) return res.status(400).json({ error: "El id del manager debe ser un número o id inválido" });
+            const managerId = Number.parseInt(req.params.managerId);
+            if (Number.isNaN(managerId)) return res.status(400).json({ error: "El id del manager debe ser un número o id inválido" });
 
             const projects = await this.app.getProjectsByManagerId(managerId);
             return res.status(200).json(projects);
@@ -110,8 +114,8 @@ export class ProjectController {
 
     async getActivitiesByProjectId(req: Request, res: Response): Promise<Response> {
         try {
-            const projectId = parseInt(req.params.projectId);
-            if(isNaN(projectId)) return res.status(400).json({error: "El id de proyecto debe ser un número o id inválido"});
+            const projectId = Number.parseInt(req.params.projectId);
+            if(Number.isNaN(projectId)) return res.status(400).json({error: "El id de proyecto debe ser un número o id inválido"});
 
             const activities = await this.app.getActivitiesByProjectId(projectId);
             if (!activities) return res.status(404).json({ error: "Actividades no encontradas por ID de proyecto" });
@@ -131,18 +135,18 @@ export class ProjectController {
 
     async updateProject(req: Request, res: Response): Promise<Response> {
         try {
-            const id = parseInt(req.params.id);
-            if (isNaN(id)) return res.status(400).json({ error: "ID inválido" });
+            const id = Number.parseInt(req.params.id);
+            if (Number.isNaN(id)) return res.status(400).json({ error: "ID inválido" });
 
             let {manager_id, name } = req.body;
 
             //Validaciones antes de actualizar
-            const nameRegex = /^[[A-Za-zÁÉÍÓÚáéíóúÑñ\s.,;:!?()-]{0,}$/;
+            const nameRegex = /^[A-Za-zÁÉÍÓÚáéíóúÑñ\s.,;:!?()-]*$/;
             if (name && !nameRegex.test(name.trim())) 
                 return res.status(400).json({ message: "El nombre no es válido" });
 
-            manager_id = parseInt(manager_id);
-            if (isNaN(manager_id)) return res.status(400).json({ error: "El ID del manager debe ser un número o id inválido" });
+            manager_id = Number.parseInt(manager_id);
+            if (Number.isNaN(manager_id)) return res.status(400).json({ error: "El ID del manager debe ser un número o id inválido" });
 
             const updated = await this.app.updateProject(id, {
                 name,
@@ -170,16 +174,21 @@ export class ProjectController {
 
     async deleteProject(req: Request, res: Response): Promise<Response> {
         try {
-            const id = parseInt(req.params.id);
-            if (isNaN(id)) return res.status(400).json({ error: "El id debe ser un número o id inválido" });
+            const id = Number.parseInt(req.params.id);
+            if (Number.isNaN(id)) return res.status(400).json({ error: "El id debe ser un número o id inválido" });
 
             const deleted = await this.app.deleteProject(id);
             if (!deleted) return res.status(404).json({ error: "Proyecto no encontrado" });
 
             return res.status(200).json({ message: "Proyecto eliminado con éxito" });
         } catch (error) {
-            return res.status(500).json({
-            error: "Error al dar de baja el proyecto"});
+            if (error instanceof Error) {
+                return res.status(500).json({
+                    error: "Error al eliminar el proyecto",
+                    details: error.message
+                });
+            }
+            return res.status(500).json({ error: "Error al eliminar el proyecto" });
         }
     }
 }

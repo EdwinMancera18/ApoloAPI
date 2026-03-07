@@ -5,7 +5,7 @@ import { StagePort } from "../../domain/StagePort";
 import { AppDataSource } from "../config/data-base";
 
 export class StageAdapter implements StagePort {
-    private stageRepository: Repository<StageEntity>;
+    private readonly stageRepository: Repository<StageEntity>;
 
     constructor() {
         this.stageRepository = AppDataSource.getRepository(StageEntity);

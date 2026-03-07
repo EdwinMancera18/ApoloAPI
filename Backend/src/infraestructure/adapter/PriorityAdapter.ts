@@ -5,7 +5,7 @@ import { PriorityPort } from "../../domain/PriorityPort";
 import { AppDataSource } from "../config/data-base";
 
 export class PriorityAdapter implements PriorityPort {
-    private priorityRepository: Repository<PriorityEntity>;
+    private readonly priorityRepository: Repository<PriorityEntity>;
 
     constructor(){
         this.priorityRepository = AppDataSource.getRepository(PriorityEntity);

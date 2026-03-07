@@ -1,4 +1,4 @@
-import express, { Request, Response } from 'express';
+import express from 'express';
 import userRoutes from "../routes/UserRoutes";
 import priorityRoutes from "../routes/PriorityRoutes";
 import projectRoutes from "../routes/ProjectRoutes";
@@ -7,7 +7,7 @@ import activityRoutes from "../routes/ActivityRoutes";
 import cors from "cors";
 
 class App{
-  private app: express.Application;
+  private readonly app: express.Application;
   
   constructor(){
     this.app = express();

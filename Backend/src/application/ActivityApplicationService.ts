@@ -5,10 +5,10 @@ import { PriorityPort } from '../domain/PriorityPort';
 import { StagePort } from '../domain/StagePort';
 
 export class ActivityApplicationService {
-    private port: ActivityPort;
-    private projectPort: ProjectPort;
-    private priorityPort: PriorityPort;
-    private stagePort: StagePort;
+    private readonly port: ActivityPort;
+    private readonly projectPort: ProjectPort;
+    private readonly priorityPort: PriorityPort;
+    private readonly stagePort: StagePort;
 
     constructor(port: ActivityPort, projectPort: ProjectPort, priorityPort: PriorityPort, stagePort: StagePort) {
         this.port = port;

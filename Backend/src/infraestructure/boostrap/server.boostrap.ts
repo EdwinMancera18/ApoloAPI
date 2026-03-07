@@ -1,10 +1,10 @@
-import http from 'http';
+import http from 'node:http';
 import express from 'express';
 import app from '../web/app';
 
 export class ServerBootstrap {
     //declarar atributos
-    private app!: express.Application;
+    private readonly app!: express.Application;
     constructor(app: express.Application) {
         this.app = app;
     }
@@ -20,7 +20,7 @@ export class ServerBootstrap {
             })
             .on("error", (err) => { 
                 console.error(`Error al iniciar el servidor en el puerto ${err}`);
-                reject(false);
+                reject(new Error(`Error al iniciar el servidor en el puerto ${PORT}: ${err.message || err}`));
             });
         });
     }

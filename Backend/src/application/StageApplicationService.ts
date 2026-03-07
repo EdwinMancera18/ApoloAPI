@@ -2,7 +2,7 @@ import { Stage } from "../domain/Stage";
 import {StagePort} from "../domain/StagePort";
 
 export class StageApplicationService {
-    private port: StagePort;
+    private readonly port: StagePort;
 
     constructor(port: StagePort) {
         this.port = port;

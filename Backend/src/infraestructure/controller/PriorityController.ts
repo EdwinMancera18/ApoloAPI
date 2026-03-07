@@ -3,7 +3,7 @@ import { Priority } from "../../domain/Priority";
 import { Request, Response } from "express";
 
 export class PriorityController {
-    private app: PriorityApplicationService;
+    private readonly app: PriorityApplicationService;
 
     constructor (app: PriorityApplicationService){
         this.app = app;
@@ -12,7 +12,7 @@ export class PriorityController {
     async createPriority(req: Request, res: Response): Promise<Response> {
         const {index, name} = req.body;
         try {
-            const nameRegex = /^[[A-Za-zÁÉÍÓÚáéíóúÑñ\s.,;:!?()-]{0,}$/;
+            const nameRegex = /^[A-Za-zÁÉÍÓÚáéíóúÑñ\s.,;:!?()-]*$/;
             if (!nameRegex.test(name.trim()))
                 return res.status(400).json({ message: "El nombre no es válido" });
 
@@ -35,8 +35,8 @@ export class PriorityController {
 
     async getPriorityById(req: Request, res: Response): Promise<Response> {
         try {
-            const id = parseInt(req.params.id);
-            if(isNaN(id)) return res.status(400).json({error: "El id debe ser un número o id inválido"});
+            const id = Number.parseInt(req.params.id);
+            if(Number.isNaN(id)) return res.status(400).json({error: "El id debe ser un número o id inválido"});
 
             const priority = await this.app.getPriorityById(id);
             if(!priority) return res.status(404).json({error: "Prioridad no encontrada"})
@@ -57,7 +57,7 @@ export class PriorityController {
     async getPriorityByName(req: Request, res: Response): Promise<Response> {
         try {
             const {name} = req.params;
-            if (!/^[[A-Za-zÁÉÍÓÚáéíóúÑñ\s.,;:!?()-]{0,}$/.test(name.trim())) {
+            if (!/^[A-Za-zÁÉÍÓÚáéíóúÑñ\s.,;:!?()-]*$/.test(name.trim())) {
                 return res.status(400).json({ error: "Nombre de prioridad inválido" });
             }
 
@@ -82,21 +82,25 @@ export class PriorityController {
            const priorities = await this.app.getAllPriorities();
            return res.status(200).json(priorities);
         } catch (error) {
-            return res.status(500).json({
-                error: "Error al obtener las prioridades"
-            });
+           if (error instanceof Error) {
+                return res.status(500).json({
+                    error: "Error al obtener las prioridades",
+                    details: error.message
+                });
+            }
+            return res.status(500).json({ error: "Error al obtener las prioridades" });
         }
     }
 
     async updatePriority(req: Request, res: Response): Promise<Response> {
         try {
-            const id = parseInt(req.params.id);
-            if(isNaN(id)) return res.status(400).json({error: "ID inválido"});
+            const id = Number.parseInt(req.params.id);
+            if(Number.isNaN(id)) return res.status(400).json({error: "ID inválido"});
 
             let {index, name} = req.body;
 
             //Validaciones antes de actualizar
-            if(name && !/^[[A-Za-zÁÉÍÓÚáéíóúÑñ\s.,;:!?()-]{0,}$/.test(name.trim()))
+            if(name && !/^[A-Za-zÁÉÍÓÚáéíóúÑñ\s.,;:!?()-]*$/.test(name.trim()))
                 return res
                     .status(400)
                     .json({
@@ -104,8 +108,8 @@ export class PriorityController {
                             "El nombre no es válido"
                     });
             
-            index = parseInt(index);
-            if(isNaN(index) || index < 0) return res.status(400).json({error: "El índice debe ser un número positivo"});
+            index = Number.parseInt(index);
+            if(Number.isNaN(index) || index < 0) return res.status(400).json({error: "El índice debe ser un número positivo"});
             
 
             const updated = await this.app.updatePriority(id, {
@@ -134,16 +138,21 @@ export class PriorityController {
 
     async deletePriority(req: Request, res: Response): Promise<Response> {
         try {
-            const id = parseInt(req.params.id);
-            if(isNaN(id)) return res.status(400).json({error: "El id debe ser un número o id inválido"});
+            const id = Number.parseInt(req.params.id);
+            if(Number.isNaN(id)) return res.status(400).json({error: "El id debe ser un número o id inválido"});
 
             const deleted = await this.app.deletePriority(id);
             if(!deleted) return res.status(404).json({error: "Prioridad no encontrada"});
 
             return res.status(200).json({message: "Prioridad dada de baja correctamente"});
         } catch (error) {
-            return res.status(500).json({
-            error: "Error al dar de baja la prioridad"});
+            if (error instanceof Error) {
+                return res.status(500).json({
+                    error: "Error al eliminar la prioridad",
+                    details: error.message
+                });
+            }
+            return res.status(500).json({ error: "Error al eliminar la prioridad" });
         }
     }
 }

@@ -5,7 +5,7 @@ import { ActivityPort } from "../../domain/ActivityPort";
 import { AppDataSource } from "../config/data-base";
 
 export class ActivityAdapter implements ActivityPort {
-    private activityRepository: Repository<ActivityEntity>;
+    private readonly activityRepository: Repository<ActivityEntity>;
 
     constructor() {
         this.activityRepository = AppDataSource.getRepository(ActivityEntity);

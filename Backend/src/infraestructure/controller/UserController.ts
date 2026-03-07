@@ -1,9 +1,9 @@
 import { UserApplicationService } from "../../application/UserApplicationService";
 import { User } from "../../domain/User";
-import { json, Request, Response } from "express";
+import { Request, Response } from "express";
 
 export class UserController {
-    private app: UserApplicationService;
+    private readonly app: UserApplicationService;
 
     constructor (app: UserApplicationService){
         this.app = app;
@@ -29,7 +29,13 @@ export class UserController {
             const token = await this.app.login(account, password);
             return res.status(201).json({ token });
         } catch (error) {
-            return res.status(401).json({ error: "Credenciales inválidas"});
+            if (error instanceof Error) {
+                return res.status(500).json({
+                    error: "Credenciales incorrectas o error en el servidor",
+                    details: error.message
+                });
+            }
+            return res.status(500).json({ error: "Credenciales incorrectas o error en el servidor" });
         }
     }
 
@@ -70,8 +76,8 @@ export class UserController {
 
     async getUserById(req: Request, res: Response): Promise<Response> {
         try {
-            const id = parseInt(req.params.id);
-            if(isNaN(id)) return res.status(400).json({error: "El id debe ser un número o id inválido"});
+            const id = Number.parseInt(req.params.id);
+            if(Number.isNaN(id)) return res.status(400).json({error: "El id debe ser un número o id inválido"});
 
             const user = await this.app.getUserById(id);
             if(!user) return res.status(404).json({error: "Usuario no encontrado"})
@@ -115,15 +121,20 @@ export class UserController {
            const users = await this.app.getAllusers();
            return res.status(200).json(users);
         } catch (error) {
-            return res.status(500).json({
-                error: "Error al obtener los usuarios"});
+            if (error instanceof Error) {
+                return res.status(500).json({
+                    error: "Error al obtener usuarios",
+                    details: error.message
+                });
+            }
+            return res.status(500).json({ error: "Error al obtener usuarios" });
         }
     }
 
     async deleteUser(req: Request, res: Response): Promise<Response> {
         try {
-            const id = parseInt(req.params.id);
-            if(isNaN(id)) return res.status(400).json({error: "El id debe ser un número o id inválido"});
+            const id = Number.parseInt(req.params.id);
+            if(Number.isNaN(id)) return res.status(400).json({error: "El id debe ser un número o id inválido"});
 
             const deleted = await this.app.deleteUser(id);
             if(!deleted){
@@ -131,15 +142,20 @@ export class UserController {
             }
             return res.status(200).json({message: "Usuario dado de baja correctamente"});
         } catch (error) {
-            return res.status(500).json({
-            error: "Error al dar de baja"});
+            if (error instanceof Error) {
+                return res.status(500).json({
+                    error: "Error al dar de baja el usuario",
+                    details: error.message
+                });
+            }
+            return res.status(500).json({ error: "Error al dar de baja el usuario" });
         }
     }
 
     async updateUser(req: Request, res: Response): Promise<Response> {
         try {
-            const id = parseInt(req.params.id);
-            if(isNaN(id)) return res.status(400).json({error: "ID inválido"});
+            const id = Number.parseInt(req.params.id);
+            if(Number.isNaN(id)) return res.status(400).json({error: "ID inválido"});
 
             let {name, account, password, disabled} = req.body;
 

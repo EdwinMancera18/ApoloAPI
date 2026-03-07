@@ -4,8 +4,8 @@ import { ProjectPort } from "../domain/ProjectPort";
 import { UserPort } from "../domain/UserPort";
 
 export class ProjectApplicationService{
-    private port: ProjectPort;
-    private userPort: UserPort;
+    private readonly port: ProjectPort;
+    private readonly userPort: UserPort;
 
     constructor(port: ProjectPort, userPort: UserPort){
         this.port = port;

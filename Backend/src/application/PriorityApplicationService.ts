@@ -2,7 +2,7 @@ import { Priority } from '../domain/Priority';
 import { PriorityPort } from '../domain/PriorityPort';
 
 export class PriorityApplicationService {
-    private port: PriorityPort;
+    private readonly port: PriorityPort;
 
     constructor(port: PriorityPort) {
         this.port = port;

@@ -4,13 +4,12 @@ import { Project as ProjectEntity } from "../entities/Project";
 import { ProjectPort } from "../../domain/ProjectPort";
 import { Activity as ActivityDomain } from "../../domain/Activity";
 import { Activity as ActivityEntity } from "../entities/Activity";
-import { ActivityPort } from "../../domain/ActivityPort";
 import { AppDataSource } from "../config/data-base";
 
 
 export class ProjectAdapter implements ProjectPort {
-    private projectRepository: Repository<ProjectEntity>;
-    private activityRepository: Repository<ActivityEntity>;
+    private readonly projectRepository: Repository<ProjectEntity>;
+    private readonly activityRepository: Repository<ActivityEntity>;
 
     constructor(){
         this.projectRepository = AppDataSource.getRepository(ProjectEntity);

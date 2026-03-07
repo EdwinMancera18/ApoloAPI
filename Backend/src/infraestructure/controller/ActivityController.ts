@@ -3,7 +3,7 @@ import { Activity } from "../../domain/Activity";
 import { Request, Response } from "express";
 
 export class ActivityController {
-    private app: ActivityApplicationService;
+    private readonly app: ActivityApplicationService;
 
     constructor(app: ActivityApplicationService) {
         this.app = app;
@@ -13,16 +13,16 @@ export class ActivityController {
         try {
             const { projectId, priorityId, stageId, name, description } = req.body;
 
-            const pId = parseInt(projectId);
-            if(isNaN(pId)) return res.status(400).json({error: "El id de proyecto debe ser un número o id inválido"});
+            const pId = Number.parseInt(projectId);
+            if(Number.isNaN(pId)) return res.status(400).json({error: "El id de proyecto debe ser un número o id inválido"});
 
-            const prId = parseInt(priorityId);
-            if(isNaN(prId)) return res.status(400).json({error: "El id de prioridad debe ser un número o id inválido"});
+            const prId = Number.parseInt(priorityId);
+            if(Number.isNaN(prId)) return res.status(400).json({error: "El id de prioridad debe ser un número o id inválido"});
 
-            const sId = parseInt(stageId);
-            if(isNaN(sId)) return res.status(400).json({error: "El id de etapa debe ser un número o id inválido"});
+            const sId = Number.parseInt(stageId);
+            if(Number.isNaN(sId)) return res.status(400).json({error: "El id de etapa debe ser un número o id inválido"});
 
-            const nameRegex = /^[[A-Za-zÁÉÍÓÚáéíóúÑñ\s.,;:!?()-]{0,}$/;
+            const nameRegex = /^[A-Za-zÁÉÍÓÚáéíóúÑñ\s.,;:!?()-]*$/;
             if (!nameRegex.test(name.trim()))
                 return res.status(400).json({ message: "El nombre no es válido"});
 
@@ -49,8 +49,8 @@ export class ActivityController {
 
     async getActivityById(req: Request, res: Response): Promise<Response> {
         try {
-            const id = parseInt(req.params.id);
-            if(isNaN(id)) return res.status(400).json({error: "El id debe ser un número o id inválido"});
+            const id = Number.parseInt(req.params.id);
+            if(Number.isNaN(id)) return res.status(400).json({error: "El id debe ser un número o id inválido"});
 
             const activity = await this.app.getActivityById(id);
             if (!activity) return res.status(404).json({ error: "Actividad no encontrada" });
@@ -71,7 +71,7 @@ export class ActivityController {
     async getActivityByName(req: Request, res: Response): Promise<Response> {
         try {
             const { name } = req.params;
-            if (!/^[[A-Za-zÁÉÍÓÚáéíóúÑñ\s.,;:!?()-]{0,}$/.test(name.trim()))
+            if (!/^[A-Za-zÁÉÍÓÚáéíóúÑñ\s.,;:!?()-]*$/.test(name.trim()))
                 return res.status(400).json({ error: "El nombre no es válido" });
 
             const activity = await this.app.getActivityByName(name);
@@ -92,22 +92,22 @@ export class ActivityController {
 
     async updateActivity(req: Request, res: Response): Promise<Response> {
         try {
-            const id = parseInt(req.params.id);
-            if(isNaN(id)) return res.status(400).json({error: "El id debe ser un número o id inválido"});
-
+            const id = Number.parseInt(req.params.id);
+            if(Number.isNaN(id)) return res.status(400).json({error: "El id debe ser un número o id inválido"});
+            
             let { projectId, priorityId, stageId, name, description, cancelled } = req.body;
 
             //Validaciones antes de actualizar
-            projectId = parseInt(projectId);
-            if(isNaN(projectId)) return res.status(400).json({error: "El id de proyecto debe ser un número o id inválido"});
+            projectId = Number.parseInt(projectId);
+            if(Number.isNaN(projectId)) return res.status(400).json({error: "El id de proyecto debe ser un número o id inválido"});
 
-            priorityId = parseInt(priorityId);
-            if(isNaN(priorityId)) return res.status(400).json({error: "El id de prioridad debe ser un número o id inválido"});
+            priorityId = Number.parseInt(priorityId);
+            if(Number.isNaN(priorityId)) return res.status(400).json({error: "El id de prioridad debe ser un número o id inválido"});
 
-            stageId = parseInt(stageId);
-            if(isNaN(stageId)) return res.status(400).json({error: "El id de etapa debe ser un número o id inválido"});
+            stageId = Number.parseInt(stageId);
+            if(Number.isNaN(stageId)) return res.status(400).json({error: "El id de etapa debe ser un número o id inválido"});
 
-            const nameRegex = /^[[A-Za-zÁÉÍÓÚáéíóúÑñ\s.,;:!?()-]{0,}$/;
+            const nameRegex = /^[A-Za-zÁÉÍÓÚáéíóúÑñ\s.,;:!?()-]*$/;
             const descriptionRegex = /^[[A-Za-z0-9ÁÉÍÓÚáéíóúÑñ\s.,;:!?()-]{0,500}$/;
 
             if (name && !nameRegex.test(name.trim()))
@@ -145,16 +145,21 @@ export class ActivityController {
 
     async deleteActivity(req: Request, res: Response): Promise<Response> {
         try {
-            const id = parseInt(req.params.id);
-            if(isNaN(id)) return res.status(400).json({error: "El id debe ser un número o id inválido"});
-
+            const id = Number.parseInt(req.params.id);
+            if(Number.isNaN(id)) return res.status(400).json({error: "El id debe ser un número o id inválido"});
+            
             const deleted = await this.app.deleteActivity(id);
             if(!deleted) return res.status(404).json({ error: "Actividad no encontrada" });
 
             return res.status(200).json({ message: "Actividad cancelada con éxito" });
         } catch (error) {
-            return res.status(500).json({
-            error: "Error al cancelar la actividad",});
+            if (error instanceof Error) {
+                return res.status(500).json({
+                    error: "Error al eliminar la actividad",
+                    details: error.message
+                });
+            }
+            return res.status(500).json({ error: "Error al eliminar la actividad" });
         }
     }
 
@@ -163,16 +168,20 @@ export class ActivityController {
             const activities = await this.app.getAllActivities();
             return res.status(200).json(activities);
         } catch (error) {
-            return res.status(500).json({
-                error: "Error al obtener las actividades"
-            });
+            if (error instanceof Error) {
+                return res.status(500).json({
+                    error: "Error al obtener las actividades",
+                    details: error.message
+                });
+            }
+            return res.status(500).json({ error: "Error al obtener las actividades" });
         }
     }
 
     async getActivitiesByProjectId(req: Request, res: Response): Promise<Response> {
         try {
-            const projectId = parseInt(req.params.projectId);
-            if(isNaN(projectId)) return res.status(400).json({error: "El id de proyecto debe ser un número o id inválido"});
+            const projectId = Number.parseInt(req.params.projectId);
+            if(Number.isNaN(projectId)) return res.status(400).json({error: "El id de proyecto debe ser un número o id inválido"});
 
             const activities = await this.app.getActivitiesByProjectId(projectId);
             if (!activities) return res.status(404).json({ error: "Actividades no encontradas por ID de proyecto" });
@@ -192,8 +201,8 @@ export class ActivityController {
 
     async getActivitiesByPriorityId(req: Request, res: Response): Promise<Response> {
         try {
-            const priorityId = parseInt(req.params.priorityId);
-            if(isNaN(priorityId)) return res.status(400).json({error: "El id de prioridad debe ser un número o id inválido"});
+            const priorityId = Number.parseInt(req.params.priorityId);
+            if(Number.isNaN(priorityId)) return res.status(400).json({error: "El id de prioridad debe ser un número o id inválido"});
 
             const activities = await this.app.getActivitiesByPriorityId(priorityId);
             if (!activities) return res.status(404).json({ error: "Actividades no encontradas por ID de prioridad" });
@@ -213,8 +222,8 @@ export class ActivityController {
 
     async getActivitiesByStageId(req: Request, res: Response): Promise<Response> {
         try {
-            const stageId = parseInt(req.params.stageId);
-            if(isNaN(stageId)) return res.status(400).json({error: "El id de etapa debe ser un número o id inválido"});
+            const stageId = Number.parseInt(req.params.stageId);
+            if(Number.isNaN(stageId)) return res.status(400).json({error: "El id de etapa debe ser un número o id inválido"});
 
             const activities = await this.app.getActivitiesByStageId(stageId);
             if (!activities) return res.status(404).json({ error: "Actividades no encontradas por ID de etapa" });

@@ -5,7 +5,7 @@ import { UserPort } from "../../domain/UserPort";
 import { AppDataSource } from "../config/data-base";
 
 export class UserAdapter implements UserPort {
-    private userRepository: Repository<UserEntity>;
+    private readonly userRepository: Repository<UserEntity>;
 
     constructor() {
         this.userRepository = AppDataSource.getRepository(UserEntity);
